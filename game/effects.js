@@ -19,7 +19,7 @@ export async function loadEffects(url, M, scene) {
   // ---- sound
   let AC = null, bank = {}, mute = false; const ear = new T.Vector3, side = new T.Vector3;
   const F = {
-    get AC() { return AC; }, set mute(v) { mute = v; }, pts,
+    get AC() { return AC; }, set mute(v) { mute = v; }, get off() { return mute; }, pts,
     audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } for (const k in H.snd) { const b = get(Uint8Array, H.snd[k]).slice().buffer; new Promise((y, n) => { const p = AC.decodeAudioData(b, y, n); if (p && p.catch) p.catch(n); }).then(d => { bank[k] = d; }, () => {}); } } if (AC.state === 'suspended') AC.resume().catch(() => {}); },
     listen(cam) { ear.copy(cam.position); side.set(1, 0, 0).applyQuaternion(cam.quaternion); },
     play(n, p, vol = 1) { if (!AC || mute || AC.state !== 'running' || !bank[n]) return; let v = vol, pan = 0; if (p) { const d = V.subVectors(p, ear).length(); v *= Math.max(0, 1.05 - d / 24); pan = d > .8 ? V.dot(side) / d * .7 : 0; } if (v < .03) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = bank[n]; g.gain.value = v * .55; s.connect(g); if (AC.createStereoPanner) { const k = AC.createStereoPanner(); k.pan.value = pan; g.connect(k); k.connect(AC.destination); } else g.connect(AC.destination); s.start(); },
