@@ -270,6 +270,7 @@ func main() {
 	mux.HandleFunc("GET /rooms/ok", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Access-Control-Allow-Origin", "*")
 		_, _ = w.Write([]byte(`{"ok":true,"name":"WebGocket rooms"}`))
 	})
 	if dir := os.Getenv("SITE"); dir != "" { // for trying it at home

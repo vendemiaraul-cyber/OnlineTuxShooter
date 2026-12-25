@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -42,7 +43,15 @@ func sameSite(r *http.Request) bool {
 	if err != nil {
 		return false
 	}
-	return u.Host == r.Host || u.Host == r.Header.Get("X-Forwarded-Host") || u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1"
+	if u.Host == r.Host || u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1" {
+		return true
+	}
+	for _, h := range strings.Split(os.Getenv("SITES"), ",") { // the game's own addresses, such as game.example.com
+		if h != "" && u.Scheme == "https" && u.Host == strings.TrimSpace(h) {
+			return true
+		}
+	}
+	return false
 }
 
 func upgrade(w http.ResponseWriter, r *http.Request) (*Conn, error) {
