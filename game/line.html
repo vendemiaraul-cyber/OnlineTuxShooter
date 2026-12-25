@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Connection test: Tux Shooter</title>
 <style>:root{color-scheme:dark}body{margin:0;padding:24px 18px;background:#14181a;color:#e9ece8;font:15px/1.5 "DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace}main{max-width:460px;margin:auto}h1{font-size:22px}li{margin:.5em 0}ol{padding-left:1.4em}b{color:#f2b134}a{color:#f2b134}</style></head><body><main><h1>Connection test</h1><p>Opens a room on the Go server and joins it from this same page, first through the server, then directly.</p><ol id="o"></ol><p id="e">Testing...</p><p><a href="./">Back to the game</a></p></main>
 <script type="module">
-import { Net } from './net.js';
+import { Net, awake } from './net.js';
 const say = (t, v) => { const l = document.createElement('li'); l.append(t + ': '); const b = document.createElement('b'); b.textContent = v; l.append(b); document.getElementById('o').append(l); }, wait = ms => new Promise(y => setTimeout(y, ms)), now = () => performance.now();
 async function pair(relay) {
   const t0 = now(); let a, b, back, got; const quiet = { open() {}, change() {}, peer() {}, left() {}, state() {}, msg() {}, fail(w) { throw new Error(w); } };
@@ -13,6 +13,6 @@ async function pair(relay) {
   let order = 0; await Promise.race([new Promise(y => { got = m => { if (m.n === order) order++; if (order === 50) y(); }; for (let i = 0; i < 50; i++) l.send({ n: i }); }), wait(4000)]); b.close(); await wait(100); a.close(); r.sort((x, y) => x - y); return { room: t1 - t0, join: t2 - t1, line: t3 - t2, direct, mid: r[r.length >> 1], worst: r[r.length - 1], lost, order };
 }
 const ms = x => x === undefined ? 'none' : x.toFixed(x < 10 ? 1 : 0) + ' ms';
-try { const s = await pair(true); say('Room opened', ms(s.room)); say('Joined', ms(s.join)); say('Through the server, there and back', `${ms(s.mid)}, slowest ${ms(s.worst)}, ${s.lost} of 40 lost`); say('Messages in order', s.order + ' of 50');
+try { const w = now(); if (!await awake(() => document.getElementById('e').textContent = 'Waking up the room server. This can take a minute.')) throw new Error('the room server does not answer'); say('Room server answered', ms(now() - w)); document.getElementById('e').textContent = 'Testing...'; const s = await pair(true); say('Room opened', ms(s.room)); say('Joined', ms(s.join)); say('Through the server, there and back', `${ms(s.mid)}, slowest ${ms(s.worst)}, ${s.lost} of 40 lost`); say('Messages in order', s.order + ' of 50');
   const d = await pair(false); say('Direct line', d.direct ? 'yes, in ' + ms(d.line) : 'not possible here, the server is used'); if (d.direct) say('Direct, there and back', `${ms(d.mid)}, slowest ${ms(d.worst)}, ${d.lost} of 40 lost`); document.getElementById('e').textContent = 'Done. Online works in this browser.'; } catch (e) { document.getElementById('e').textContent = 'It failed: ' + e.message; }
 </script></body></html>

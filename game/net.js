@@ -1,6 +1,10 @@
 // Online rooms. The Go server introduces the players; then their browsers talk directly over UDP on two channels:
 // "lite" for positions (late ones are thrown away) and "pro" for what has to arrive, in order.
 // If a direct line is not possible or breaks, the same two kinds of message go through the Go server.
+export const live = /(^|\.)vercel\.app$/.test(location.hostname), SERVER = live ? 'https://webgocket-rooms.onrender.com' : location.origin; // at home, the Go server also serves the game
+export async function awake(slow) { // the free server sleeps when nobody plays
+  const t = setTimeout(() => slow && slow(), 2500), end = performance.now() + 100000; try { for (;;) { try { const c = new AbortController, k = setTimeout(() => c.abort(), 65000), r = await fetch(SERVER + '/rooms/ok', { cache: 'no-store', signal: c.signal }); clearTimeout(k); if (r.ok && (await r.json()).ok) return true; } catch {} if (performance.now() > end) return false; await new Promise(y => setTimeout(y, 1500)); } } finally { clearTimeout(t); }
+}
 const ICE = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] }, enc = new TextEncoder, dec = new TextDecoder;
 class Link { // one player on the other end
   constructor(net, id) { this.net = net; this.id = id; this.out = 0; this.want = 0; this.wait = new Map; this.pc = null; this.lite = this.pro = null; this.rtt = 0; this.tries = 0; }
@@ -24,7 +28,7 @@ class Link { // one player on the other end
 }
 export class Net {
   constructor(on, relay = false) { this.on = on; this.relay = relay; this.links = new Map; this.id = -1; this.code = ''; this.key = ''; this.lost = 0; this.queue = []; }
-  open(first) { const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/rooms/ws`); ws.binaryType = 'arraybuffer'; let inside = false;
+  open(first) { const ws = this.ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/rooms/ws'); ws.binaryType = 'arraybuffer'; let inside = false;
     ws.onopen = () => ws.send(JSON.stringify(first));
     ws.onmessage = e => { if (this.ws !== ws) return; if (e.data instanceof ArrayBuffer) { const u = new Uint8Array(e.data), l = this.links.get(u[0]); if (l && u.length > 2) u[1] ? l.take(u.subarray(2)) : this.on.state(l.id, u.subarray(2)); return; }
       let m; try { m = JSON.parse(e.data); } catch { return; }

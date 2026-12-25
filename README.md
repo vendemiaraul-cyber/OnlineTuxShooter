@@ -16,6 +16,8 @@ If a direct line is not possible or breaks, both go through the Go server by Web
 
 This is not the original WebGocket (QUIC from a server), because that needs a machine that accepts UDP.
 
+The game is a static site on Vercel. The room server runs as one copy on Render, because a room lives in one server's memory. `SITES` lists the web addresses that may use it.
+
 ## Try it at home
 
     cd rooms && go build -o rooms-server . && SITE=../game PORT=8080 ./rooms-server
