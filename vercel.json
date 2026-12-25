@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "services": {
+    "game": { "root": "game/" },
+    "rooms": { "runtime": "container", "root": "rooms/", "entrypoint": "Dockerfile" }
+  },
+  "rewrites": [
+    { "source": "/rooms/(.*)", "destination": { "service": "rooms" } },
+    { "source": "/(.*)", "destination": { "service": "game" } }
+  ]
+}
