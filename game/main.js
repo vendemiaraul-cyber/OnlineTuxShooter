@@ -14,7 +14,8 @@ let NET = null, ON = null; // online: the room, and the match it is playing
 const guest = () => !!NET && !!ON && NET.id > 0, hosting = () => !!NET && !!ON && NET.id === 0;
 const katie = id => id === 'konqi' && (ON ? ON.katie : save.katie), NAME = id => katie(id) ? 'Katie' : HEROES[id], ICON = id => `<img class="ic" src="assets/icon_${katie(id) ? 'katie' : id}.webp" alt="">`;
 const keep = () => { try { localStorage.tuxmaps = JSON.stringify(save); } catch {} };
-const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }), scene = new T.Scene, cam = new T.PerspectiveCamera(70, 1, .03, 1500);
+let R; try { R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('loadT').textContent = 'This browser cannot show 3D graphics (WebGL 2), and the game needs them.'; throw e; }
+const scene = new T.Scene, cam = new T.PerspectiveCamera(70, 1, .03, 1500);
 const hemi = new T.HemisphereLight(0xffffff, 0x8a8478, 1), sun = new T.DirectionalLight(0xffffff, 1); scene.add(hemi, sun);
 const size = () => { R.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.6 : 2)); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerWidth < innerHeight ? 80 : 62; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 let me = null, watch = false, wantWatch = false, held = 0; const look = { yaw: 0, pitch: -.08 }, inp = { jump: 0, fire: false };
