@@ -21,7 +21,7 @@ export async function loadModels(url, onp) {
     if (h.k === 'anim') { const m = M[name] = { n: h.n, lo: h.lo, sc: h.sc, P: get(Uint16Array, h.P), N: get(Int8Array, h.N), uv: new T.BufferAttribute(get(Float32Array, h.U), 2), I: new T.BufferAttribute(get(Uint16Array, h.I), 1), clips: h.clips, map: await picture(get(Uint8Array, h.T)) }; m.name = name; m.top = h.h; m.e = h.e; m.ni = h.ni; if (h.sk) { const s = h.sk; m.sk = { V: get(Float32Array, s.V), D: get(Float32Array, s.D), N: get(Int8Array, s.N), J: get(Uint8Array, s.J), W: get(Uint8Array, s.W), M: get(Float32Array, s.M), X: get(Float32Array, s.X), b: s.b, cy: s.cy, uv: s.uv, u0: get(Float32Array, h.U).slice() }; } }
     else M[name] = { map: h.T ? await picture(get(Uint8Array, h.T)) : null, parts: h.parts.map(p => { const b = new T.BufferGeometry;
       b.setAttribute('position', new T.BufferAttribute(get(Float32Array, p.P), 3)); b.setAttribute('normal', new T.BufferAttribute(get(Int8Array, p.N), 4, true)); b.setIndex(new T.BufferAttribute(get(Uint16Array, p.I), 1));
-      if (p.U) b.setAttribute('uv', new T.BufferAttribute(get(Float32Array, p.U), 2)); if (p.C) b.setAttribute('color', new T.BufferAttribute(get(Float32Array, p.C), 3));
+      if (p.U) b.setAttribute('uv', new T.BufferAttribute(get(Float32Array, p.U), 2)); if (p.K) { const u = get(Uint8Array, p.K), f = new Float32Array(u.length / 4 * 3), l = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; for (let i = 0, j = 0; i < u.length; i++) if (i % 4 < 3) f[j++] = l(u[i]); b.setAttribute('color', new T.BufferAttribute(f, 3)); } if (p.C) b.setAttribute('color', new T.BufferAttribute(get(Float32Array, p.C), 3));
       return { n: p.n, pv: p.pv, b }; }) };
   }
   return M;
