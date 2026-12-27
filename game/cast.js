@@ -1,4 +1,5 @@
 // The characters (and Katie, Konqi's skin), the LibreQuake gun in their hands, and where their eyes are (for Laser Eyes). They all play the same.
+import { bugged } from './oops.js';
 import * as T from './lib.js';
 import { Actor, solid } from './models.js';
 import { loadTux } from './tux.js';
@@ -21,8 +22,9 @@ export async function makeCast(M) {
   { const r = new T.Group, body = new T.Group, P = {}, mat = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x1a1a1a }); body.scale.setScalar(TALL); r.add(body);
     for (const p of M.gopher.parts) { const m = new T.Mesh(p.b, mat); m.position.fromArray(p.pv); P[p.n] = m; body.add(m); m.y0 = m.position.y; m.z0 = m.position.z; } const L = P['Foot_R.001'], R = P.Foot_R, hl = P.Hnad_L, hr = P.Hand_R;
     const ey = ['Eye_L', 'Eye_R'].map(n => { const e = eye(1), q = P[n].geometry.attributes.position; e.r = .36; e.m.position.z = -.07; e.position.fromArray(middle(q.array, 0, q.count, () => true)); P[n].add(e); return e; });
+    const list = Object.values(P), rest0 = list.map(m => m.position.clone()), oops = bugged(P, list, rest0, body, TALL);
     C.gopher = wrap(r, hold(.74, .72, -.45), ey, s => { const f = s.phase, w = s.menu ? 0 : s.speed; for (const [o, k] of [[L, 1], [R, -1]]) { o.position.z = o.z0 + Math.sin(f) * .1 * k * w; o.position.y = o.y0 + Math.max(0, Math.cos(f) * k) * .08 * w; }
-      body.rotation.z = Math.sin(f) * .06 * w + (s.menu ? Math.sin(s.time * 2.4) * .05 : 0); body.position.y = Math.abs(Math.cos(f)) * .05 * w; hr.rotation.x = hl.rotation.x = Math.sin(s.time * 6) * .12; P.Tail.rotation.y = Math.sin(s.time * 5) * .3; }); C.gopher.rig = { head: body }; C.gopher.hands = [hr, hl]; }
+      body.rotation.z = Math.sin(f) * .06 * w + (s.menu ? Math.sin(s.time * 2.4) * .05 : 0); body.position.y = Math.abs(Math.cos(f)) * .05 * w; hr.rotation.x = hl.rotation.x = Math.sin(s.time * 6) * .12; P.Tail.rotation.y = Math.sin(s.time * 5) * .3; oops(s.oops); }); C.gopher.rig = { head: body }; C.gopher.hands = [hr, hl]; }
   { const r = new T.Group, body = new T.Group, P = {}, mat = new T.MeshLambertMaterial({ map: M.bugdroid.map, emissive: 0x5a5a5a, emissiveMap: M.bugdroid.map }); body.scale.setScalar(TALL); r.add(body); // Google's Android robot
     for (const p of M.bugdroid.parts) { const m = new T.Mesh(p.b, mat); m.position.fromArray(p.pv); P[p.n] = m; body.add(m); m.y0 = m.position.y; }
     const ey = [-1, 1].map(k => { const e = eye(1); e.r = .3; e.position.set(.083 * k, .848, -.235).sub(P.head.position); P.head.add(e); return e; });
